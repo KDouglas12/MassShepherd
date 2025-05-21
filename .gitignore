@@ -1,0 +1,65 @@
+# Unreal Engine Plugin .gitignore
+
+# Compiled Binaries
+**/Binaries/
+**/Saved/Binaries/ # Sometimes Saved/Binaries might appear in plugin dev
+
+# Intermediate files
+**/Intermediate/
+
+# Saved folder (content, configs, logs within the plugin if it's treated as a mini-project during dev)
+# Be cautious with this one. If your plugin HAS content or config that IS part of its source,
+# you might want to selectively un-ignore specific subfolders of Saved/ or not ignore Saved/ at all
+# and instead be specific about what *inside* Saved you want to ignore (like Logs, Cooked).
+# For a source-code-focused plugin, ignoring most of Saved/ is common.
+# If your plugin has its own Config .ini files that should be versioned,
+# then make sure they are NOT covered by this, or add an exception.
+**/Saved/
+
+# Solution and project files (if you ever open the plugin as a standalone solution for some reason)
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.opendb
+*.pdb
+*.ilk
+*.sdf
+ipch/
+
+# Rider
+.idea/
+*.sln.iml
+
+# Build files
+**/DerivedDataCache/
+Build/
+
+# Mac
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbs.db
+Thumbs.db
+
+# Backup files
+*.bak
+*.tmp
+
+# DDC (Derived Data Cache) in plugin folder (less common but possible)
+DerivedDataCache/
+
+# If your plugin has its own Config files that you *want* to version control (e.g., DefaultPluginConfig.ini)
+# then you might need to add an exception if the broader Saved/ or Config/ ignore is too aggressive.
+# For example, if you ignore '**/Saved/' but want to keep '**/Saved/Config/':
+# !**/Saved/Config/
+# And if you want to specifically keep an INI file:
+# !**/Config/DefaultMyPluginSettings.ini
+
+# NOTE: This .gitignore is for the PLUGIN's directory.
+# Your main UE Project will have its own .gitignore at the project root.
