@@ -28,3 +28,9 @@ struct FIsRoamingTag : public FMassTag
 {
     GENERATED_BODY()  
 };
+
+USTRUCT()
+struct FIsIdleTag : public FMassTag
+{
+    GENERATED_BODY()
+};

@@ -17,6 +17,9 @@ struct MASSSHEPHERD_API FMinimalAgentSpatialData
     float Radius = 0.f;
     ESheepState CurrentAIState = ESheepState::Idle;
 
+
+    float StressLevel = 0.0f;
+    double LastStressIncreaseTime = 0.0;
     // Add any other small, frequently accessed data by grid consumers
     // For example, if many processors need to know if an entity is "fleeing":
     // bool bIsFleeing = false;

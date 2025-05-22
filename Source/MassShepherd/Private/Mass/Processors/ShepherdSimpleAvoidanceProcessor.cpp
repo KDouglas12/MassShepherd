@@ -98,6 +98,7 @@ void UShepherdSimpleAvoidanceProcessor::Execute(FMassEntityManager& EntityManage
 
                             if (DistanceSq < RequiredSeparationSq && DistanceSq > KINDA_SMALL_NUMBER) // Are they too close?
                             {
+                                
                                 const float Distance = FMath::Sqrt(DistanceSq);
                                 // Repel on the XY plane from the neighbor
                                 FVector RepulsionDirection = (CurrentLocation - NeighborLocation); // Vector from neighbor to current

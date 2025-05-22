@@ -25,7 +25,8 @@ void UShepherdGridUpdateProcessor::ConfigureQueries()
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
-    EntityQuery.AddRequirement<FSheepStateFragment>(EMassFragmentAccess::ReadOnly); // For state
+    EntityQuery.AddRequirement<FSheepStateFragment>(EMassFragmentAccess::ReadOnly);
+    EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadOnly);
     
     EntityQuery.AddSharedRequirement<FCustomSpatialGridSharedFragment>(EMassFragmentAccess::ReadWrite);
 
@@ -49,6 +50,7 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
         const TConstArrayView<FMassVelocityFragment> VelocityList = LocalContext.GetFragmentView<FMassVelocityFragment>();
         const TConstArrayView<FAgentRadiusFragment> RadiusList = LocalContext.GetFragmentView<FAgentRadiusFragment>();
         const TConstArrayView<FSheepStateFragment> StateList = LocalContext.GetFragmentView<FSheepStateFragment>();
+        const TConstArrayView<FSheepStressFragment> StressList = LocalContext.GetFragmentView<FSheepStressFragment>();
 
         for (int32 i = 0; i < NumEntities; ++i)
         {
@@ -58,6 +60,8 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
             Snapshot.Velocity = VelocityList[i].Value;
             Snapshot.Radius = RadiusList[i].Radius;
             Snapshot.CurrentAIState = StateList[i].CurrentAIState;
+            Snapshot.StressLevel = StressList[i].StressLevel;
+            Snapshot.LastStressIncreaseTime = StressList[i].LastStressIncreaseTime;
             // Populate other FMinimalAgentSpatialData members...
 
             const FIntPoint CellCoords = GridFragment.CalculateCellCoords(Snapshot.Location);

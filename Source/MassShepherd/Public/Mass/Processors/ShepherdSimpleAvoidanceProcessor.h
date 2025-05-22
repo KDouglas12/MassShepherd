@@ -33,5 +33,5 @@ private:
 
 
     //UPROPERTY(EditDefaultsOnly, Category="Mass", config)
-    float MaxIndividualRepulsionForce = 2000.0f;
+    float MaxIndividualRepulsionForce = 4000.0f;
 };

@@ -13,7 +13,7 @@ UShepherdObstacleAvoidanceProcessor::UShepherdObstacleAvoidanceProcessor()
     : PredictionTime(0.25f)
     , SideFeelerOffsetMultiplier(0.8f)
     , ProjectionDeviationThreshold(30.0f)
-    , AvoidanceSteeringStrength(10000.0f) 
+    , AvoidanceSteeringStrength(3000.0f) 
     , FeelerProjectionVerticalExtent(100.0f)
 {
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone; 

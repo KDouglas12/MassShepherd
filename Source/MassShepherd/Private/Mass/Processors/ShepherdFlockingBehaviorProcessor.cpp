@@ -13,9 +13,10 @@ UShepherdFlockingBehaviorProcessor::UShepherdFlockingBehaviorProcessor()
 {
     ProcessingPhase = EMassProcessingPhase::PrePhysics;
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone;
+    ExecutionOrder.ExecuteInGroup = UE::Mass::ProcessorGroupNames::Behavior;
     ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdCustomGridUpdateProcessor"));
-    ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdStateDecisionProcessor"));
-    ExecutionOrder.ExecuteBefore.Add(TEXT("SteerToMoveTargetProcessor"));
+    ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdStateTransitionProcessor"));
+    ExecutionOrder.ExecuteBefore.Add(TEXT("MassSteerToMoveTargetProcessor"));
     bRequiresGameThreadExecution = false; // Can likely run on worker threads
 }
 
@@ -151,27 +152,44 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
 
                 if (!SteeringVector.IsNearlyZero())
                 {
+                    // Signal that we are defining a new movement action.
+                    // This helps clear any previous path or goal the SteerToMoveTargetProcessor might have been following.
+                    if (MoveTarget.GetCurrentAction() != EMassMovementAction::Move) { // Only if not already moving or to re-validate
+                        MoveTarget.CreateNewAction(EMassMovementAction::Move, *Context.GetWorld());
+                    }
+
                     FVector DesiredVelocity = CurrentVelocityComponent.Value + SteeringVector;
                     DesiredVelocity = DesiredVelocity.GetClampedToMaxSize(ActualMaxSpeed);
+
+                    // ... (your minimum speed logic for DesiredVelocity) ...
+                    float CalculatedSpeed = DesiredVelocity.Size();
+                    const float MinimumFlockingSpeed = 200.0f;
+                    if (CalculatedSpeed > KINDA_SMALL_NUMBER && CalculatedSpeed < MinimumFlockingSpeed) {
+                        CalculatedSpeed = MinimumFlockingSpeed;
+                        DesiredVelocity = DesiredVelocity.GetSafeNormal() * CalculatedSpeed;
+                        DesiredVelocity = DesiredVelocity.GetClampedToMaxSize(ActualMaxSpeed);
+                    }
 
                     MoveTarget.Center = CurrentLocation + DesiredVelocity * LocalPredictionTime;
                     MoveTarget.Forward = DesiredVelocity.GetSafeNormal();
                     MoveTarget.DesiredSpeed.Set(DesiredVelocity.Size());
-                    MoveTarget.SlackRadius = 50.f; // Or from params
+                    MoveTarget.SlackRadius = 50.f;
+                    MoveTarget.IntentAtGoal = EMassMovementAction::Move; // Or Stand if they should stop once they reach the flocking target point
                     MoveTarget.bOffBoundaries = false;
                     MoveTarget.bSteeringFallingBehind = false;
                 }
-                else // Steering is zero (no neighbors or forces balanced out)
+                else // Steering is zero (no neighbors or forces balanced out) - REVERT TO STAND STILL
                 {
-                    // Stand Still or maintain current movement if no flocking influence
-                    // For now, let's make them stand still if no flocking input.
-                    // If you want them to continue their previous MoveTarget, you might skip this 'else'
-                    // or have a different logic.
+                    // If the current action isn't already Stand, set it to Stand.
+                    if (MoveTarget.GetCurrentAction() != EMassMovementAction::Stand) {
+                        MoveTarget.CreateNewAction(EMassMovementAction::Stand, *Context.GetWorld());
+                    }
                     MoveTarget.Center = CurrentLocation;
                     MoveTarget.Forward = CurrentTransform.GetRotation().GetForwardVector(); // Maintain current orientation
                     MoveTarget.DesiredSpeed.Set(0.f);
                     MoveTarget.DistanceToGoal = 0.f;
-                    MoveTarget.SlackRadius = 0.f;
+                    MoveTarget.SlackRadius = 0.f; // Or a very small slack for standing, e.g., 5.f
+                    MoveTarget.IntentAtGoal = EMassMovementAction::Stand;
                 }
             } // End loop through entities in chunk
         }); // End ParallelForEachEntityChunk
