@@ -24,8 +24,9 @@ UShepherdFleeProcessor::UShepherdFleeProcessor()
     
 }
 
-void UShepherdFleeProcessor::ConfigureQueries()
+void UShepherdFleeProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     // This query finds all entities that ARE sheep and NEED the flee logic applied.
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly); // Need sheep's location
     //EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite); // Need to set velocity
@@ -55,7 +56,7 @@ void UShepherdFleeProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
     float FleeSpeed = EntityManager.GetOrCreateConstSharedFragment<FSheepParams>().Get<const FSheepParams>().FleeSpeed;
 
     
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         // Capture the PlayerLocation found via ForEachSharedFragment
         [&](FMassExecutionContext& Context)
         {

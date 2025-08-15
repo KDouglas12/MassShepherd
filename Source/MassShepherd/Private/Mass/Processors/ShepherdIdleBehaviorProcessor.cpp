@@ -27,8 +27,9 @@ UShepherdIdleBehaviorProcessor::UShepherdIdleBehaviorProcessor()
                                          // Set to true if you capture 'this' and call this->GetWorld().
 }
 
-void UShepherdIdleBehaviorProcessor::ConfigureQueries()
+void UShepherdIdleBehaviorProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
     EntityQuery.AddTagRequirement<FIsIdleTag>(EMassFragmentPresence::All); // Only process Idle sheep
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite); // For current velocity
@@ -44,7 +45,7 @@ void UShepherdIdleBehaviorProcessor::Execute(FMassEntityManager& EntityManager, 
 {
     QUICK_SCOPE_CYCLE_COUNTER(STAT_ShepherdIdleBehaviorProcessor_Execute);
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [](FMassExecutionContext& ChunkContext)
         {
             const TConstArrayView<FTransformFragment> TransformList = ChunkContext.GetFragmentView<FTransformFragment>();

@@ -16,8 +16,9 @@ UShepherdDampingProcessor::UShepherdDampingProcessor() : EntityQuery(*this)
     LinearDamping = 3.f; 
 }
 
-void UShepherdDampingProcessor::ConfigureQueries()
+void UShepherdDampingProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.AddRequirement<FSheepMovementFragment>(EMassFragmentAccess::ReadOnly); // For LinearDamping
     EntityQuery.RegisterWithProcessor(*this);
@@ -27,7 +28,7 @@ void UShepherdDampingProcessor::Execute(FMassEntityManager& EntityManager, FMass
 {
     const float DeltaTime = Context.GetDeltaTimeSeconds();
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context, [this, DeltaTime](FMassExecutionContext& Context)
+    EntityQuery.ForEachEntityChunk(Context, [this, DeltaTime](FMassExecutionContext& Context)
     {
         if (LinearDamping <= 0.f) 
         {

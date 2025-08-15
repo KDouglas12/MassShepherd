@@ -23,33 +23,32 @@ UShepherdStressPropagationProcessor::UShepherdStressPropagationProcessor()
     ExecutionOrder.ExecuteBefore.Add(TEXT("ShepherdStressDecayProcessor"));
 
     bRequiresGameThreadExecution = false;
-
-    // Initialize parameters - these should ideally be moved to a UPROPERTY
-    // or a ConstSharedFragment (e.g., FSheepBehaviorParams) in the future for better configuration.
+    
     SocialStressPropagationRadius = 400.0f;
-    SocialStressPropagationFactor = 0.8f;   // How much of neighbor's stress is "absorbed"
-    MaxStressLevel = 1.f;                  // Max possible stress
+    SocialStressPropagationFactor = 0.8f;   
+    MaxStressLevel = 1.f;                  
 }
 
-void UShepherdStressPropagationProcessor::ConfigureQueries()
+void UShepherdStressPropagationProcessor::InitializeInternal(UObject& Owner,
+    const TSharedRef<FMassEntityManager>& EntityManager)
 {
-    EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
-    
-    EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
-    EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadWrite); // This sheep will update its own stress
-    
-    EntityQuery.AddSharedRequirement<FCustomSpatialGridSharedFragment>(EMassFragmentAccess::ReadOnly);
-    // Example: If parameters were in FSheepBehaviorParams
-    // EntityQuery.AddConstSharedRequirement<FSheepBehaviorParams>(EMassFragmentPresence::All);
+    Super::InitializeInternal(Owner, EntityManager);
+}
 
+void UShepherdStressPropagationProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
+{
+    EntityQuery.Initialize(EntityManager);
+    EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
+    EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
+    EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadWrite);
+    EntityQuery.AddSharedRequirement<FCustomSpatialGridSharedFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.RegisterWithProcessor(*this);
 }
 
 void UShepherdStressPropagationProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
     QUICK_SCOPE_CYCLE_COUNTER(STAT_ShepherdStressPropagationProcessor_Execute);
-
-    // Get current game time once per execution context
+    
     const double CurrentGameTime = GetWorld() ? GetWorld()->GetTime().GetWorldTimeSeconds() : 0.0;
     if (CurrentGameTime == 0.0 && GetWorld()) // Log warning if GetWorld gave time 0 but world exists (unlikely but good check)
     {
@@ -57,7 +56,7 @@ void UShepherdStressPropagationProcessor::Execute(FMassEntityManager& EntityMana
     }
 
 
-    EntityQuery.ParallelForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ParallelForEachEntityChunk(Context,
         [this, CurrentGameTime](FMassExecutionContext& ChunkContext) // Capture 'this' for member parameters
         {
             const FCustomSpatialGridSharedFragment& Grid = ChunkContext.GetSharedFragment<FCustomSpatialGridSharedFragment>();

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "MassEntityHandle.h"
 #include "MassEntityTypes.h"
 #include "ShepherdSheepFragments.h"
 #include "Containers/Map.h"

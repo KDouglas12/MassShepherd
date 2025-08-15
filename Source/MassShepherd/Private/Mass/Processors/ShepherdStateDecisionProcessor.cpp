@@ -11,17 +11,14 @@ UShepherdStateDecisionProcessor::UShepherdStateDecisionProcessor()
     ProcessingPhase = EMassProcessingPhase::PrePhysics;
     ExecutionOrder.ExecuteInGroup = UE::Mass::ProcessorGroupNames::Behavior;
 
-    // This processor should run after stress calculations and roaming behavior (to check bIsRoamingComplete)
-    // and before state transitions.
-    //ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdStressDecayProcessor"));
-    //ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdRoamingBehaviorProcessor")); // IMPORTANT: To read bIsRoamingComplete set by Roaming
     ExecutionOrder.ExecuteBefore.Add(TEXT("ShepherdStateTransitionProcessor"));
 
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdStateDecisionProcessor::ConfigureQueries()
+void UShepherdStateDecisionProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
 
     // Fragments needed to MAKE the decision
@@ -40,7 +37,7 @@ void UShepherdStateDecisionProcessor::Execute(FMassEntityManager& EntityManager,
 {
     QUICK_SCOPE_CYCLE_COUNTER(STAT_ShepherdStateDecisionProcessor_Execute);
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [](FMassExecutionContext& ChunkContext)
         {
             const FPlayerDataSharedFragment& PlayerData = ChunkContext.GetSharedFragment<FPlayerDataSharedFragment>();

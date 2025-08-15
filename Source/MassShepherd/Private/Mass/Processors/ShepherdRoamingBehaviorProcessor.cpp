@@ -24,8 +24,9 @@ UShepherdRoamingBehaviorProcessor::UShepherdRoamingBehaviorProcessor()
                                          // If NavSys calls can be made non-game thread or batched, this could change.
 }
 
-void UShepherdRoamingBehaviorProcessor::ConfigureQueries()
+void UShepherdRoamingBehaviorProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
     EntityQuery.AddTagRequirement<FIsRoamingTag>(EMassFragmentPresence::All); // Only process Roaming sheep
 
@@ -63,7 +64,7 @@ void UShepherdRoamingBehaviorProcessor::Execute(FMassEntityManager& EntityManage
     
 
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [this, NavSys, World] // Capture necessary items
         (FMassExecutionContext& ChunkContext)
         {

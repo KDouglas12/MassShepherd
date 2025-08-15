@@ -25,7 +25,7 @@ public class MassShepherd : ModuleRules
 		PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"Core",
+				"Core", "MassEntity",
 				// ... add other public dependencies that you statically link with here ...
 			}
 			);
@@ -49,8 +49,7 @@ public class MassShepherd : ModuleRules
                 "MassGameplayDebug", 
                 "StructUtils", 
                 "DeveloperSettings", 
-                "NavigationSystem",
-                "MassShepherd"
+                "NavigationSystem", 
 				// ... add private dependencies that you statically link with here ...	
 			}
 			);

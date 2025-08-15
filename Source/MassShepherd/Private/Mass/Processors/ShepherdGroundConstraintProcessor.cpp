@@ -15,8 +15,9 @@ UShepherdGroundConstraintProcessor::UShepherdGroundConstraintProcessor()
     bRequiresGameThreadExecution = false; // Required for GetWorld() and NavigationSystem access
 }
 
-void UShepherdGroundConstraintProcessor::ConfigureQueries()
+void UShepherdGroundConstraintProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly); // Used for XY query extent
     // Consider adding FAgentHalfHeightFragment if your agent pivots aren't at their base
@@ -54,7 +55,7 @@ void UShepherdGroundConstraintProcessor::Execute(FMassEntityManager& EntityManag
                                                 // If you have a specific filter class:
                                                 // DefaultQueryFilter = UNavigationQueryFilter::GetQueryFilter(*NavSys, nullptr, YourFilterClass);
 
-    EntityQuery.ParallelForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ParallelForEachEntityChunk( Context,
         [this, World, NavSys, DefaultQueryFilter, LocalMaxDownwardSearch, LocalGroundOffset, bLocalZeroVelocity /*, LocalAgentHalfHeight*/]
         (FMassExecutionContext& Context)
         {

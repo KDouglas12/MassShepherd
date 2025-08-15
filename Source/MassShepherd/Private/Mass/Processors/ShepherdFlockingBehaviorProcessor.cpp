@@ -21,8 +21,9 @@ UShepherdFlockingBehaviorProcessor::UShepherdFlockingBehaviorProcessor()
 }
 
 
-void UShepherdFlockingBehaviorProcessor::ConfigureQueries()
+void UShepherdFlockingBehaviorProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassMoveTargetFragment>(EMassFragmentAccess::ReadWrite);
@@ -45,7 +46,7 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
         {-1,1},{0,1},{1,1}
         };
 
-    EntityQuery.ParallelForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ParallelForEachEntityChunk(Context,
         [this] // Capture Offsets
         (FMassExecutionContext& Context)
         {

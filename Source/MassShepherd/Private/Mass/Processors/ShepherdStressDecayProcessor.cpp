@@ -25,8 +25,9 @@ UShepherdStressDecayProcessor::UShepherdStressDecayProcessor()
     MinStressLevel = 0.0f;
 }
 
-void UShepherdStressDecayProcessor::ConfigureQueries()
+void UShepherdStressDecayProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All); // Act on all sheep
     EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadWrite); // To read and decrease StressLevel
     EntityQuery.AddConstSharedRequirement<FSheepBehaviorParams>(EMassFragmentPresence::All); // For StressDecayRate, MinStressLevel
@@ -39,7 +40,7 @@ void UShepherdStressDecayProcessor::Execute(FMassEntityManager& EntityManager, F
 
     const double CurrentGameTime = GetWorld()->GetTime().GetWorldTimeSeconds();
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [this, CurrentGameTime](FMassExecutionContext& ChunkContext)
         {
             TArrayView<FSheepStressFragment> StressFragList = ChunkContext.GetMutableFragmentView<FSheepStressFragment>();

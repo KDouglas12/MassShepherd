@@ -26,8 +26,9 @@ UShepherdObstacleAvoidanceProcessor::UShepherdObstacleAvoidanceProcessor()
     ProjectionDeviationThresholdSq = FMath::Square(ProjectionDeviationThreshold);
 }
 
-void UShepherdObstacleAvoidanceProcessor::ConfigureQueries()
+void UShepherdObstacleAvoidanceProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
@@ -57,7 +58,7 @@ void UShepherdObstacleAvoidanceProcessor::Execute(FMassEntityManager& EntityMana
 
     FSharedConstNavQueryFilter DefaultQueryFilter;
 
-    EntityQuery.ParallelForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ParallelForEachEntityChunk(Context,
         [&, this](FMassExecutionContext& Context)
         {
             const int32 NumEntities = Context.GetNumEntities();

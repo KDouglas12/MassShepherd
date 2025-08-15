@@ -19,8 +19,9 @@ UShepherdSimpleAvoidanceProcessor::UShepherdSimpleAvoidanceProcessor()
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdSimpleAvoidanceProcessor::ConfigureQueries()
+void UShepherdSimpleAvoidanceProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly); // For entity size
     EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite);   // Output force here
@@ -36,7 +37,7 @@ void UShepherdSimpleAvoidanceProcessor::Execute(FMassEntityManager& EntityManage
     QUICK_SCOPE_CYCLE_COUNTER(STAT_CustomSimpleAvoidanceProcessor_Execute);
     
 
-    EntityQuery.ParallelForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ParallelForEachEntityChunk(Context,
         [this /* Capture 'this' to access member parameters */] 
         (FMassExecutionContext& Context)
         {

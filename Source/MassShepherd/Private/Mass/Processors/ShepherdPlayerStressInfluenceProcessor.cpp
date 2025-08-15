@@ -18,8 +18,9 @@ UShepherdPlayerStressInfluenceProcessor::UShepherdPlayerStressInfluenceProcessor
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdPlayerStressInfluenceProcessor::ConfigureQueries()
+void UShepherdPlayerStressInfluenceProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
 
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);    // Sheep's location
@@ -36,7 +37,7 @@ void UShepherdPlayerStressInfluenceProcessor::Execute(FMassEntityManager& Entity
     QUICK_SCOPE_CYCLE_COUNTER(STAT_ShepherdStressPlayerInfluenceProcessor_Execute);
     
     float CurrentGameTime = GetWorld()->GetTimeSeconds();
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [this, CurrentGameTime](FMassExecutionContext& ChunkContext)
         {
             const FPlayerDataSharedFragment& PlayerData = ChunkContext.GetSharedFragment<FPlayerDataSharedFragment>();

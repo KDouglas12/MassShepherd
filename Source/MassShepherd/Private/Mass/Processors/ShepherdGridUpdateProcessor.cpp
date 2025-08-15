@@ -19,9 +19,9 @@ UShepherdGridUpdateProcessor::UShepherdGridUpdateProcessor()
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdGridUpdateProcessor::ConfigureQueries()
+void UShepherdGridUpdateProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
-  
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
@@ -42,7 +42,7 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
     GridFragment.ResetGrid();
     if (GridFragment.CellSize <= 0) return; // Prevent division by zero
     
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
     [&GridFragment](FMassExecutionContext& LocalContext) // GridFragmentRef is FCustomSpatialGridSharedFragment&
     {
         const int32 NumEntities = LocalContext.GetNumEntities();

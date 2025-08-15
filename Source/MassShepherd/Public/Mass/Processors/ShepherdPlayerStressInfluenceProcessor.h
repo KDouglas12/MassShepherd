@@ -17,7 +17,7 @@ public:
     UShepherdPlayerStressInfluenceProcessor();
 
 protected:
-    virtual void ConfigureQueries() override;
+    virtual void ConfigureQueries(const TSharedRef<FMassEntityManager>&) override;
     virtual void Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context) override;
 
 private:

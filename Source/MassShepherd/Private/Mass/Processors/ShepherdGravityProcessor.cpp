@@ -17,8 +17,9 @@ UShepherdGravityProcessor::UShepherdGravityProcessor()
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdGravityProcessor::ConfigureQueries()
+void UShepherdGravityProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.AddTagRequirement<FAffectedByGravityTag>(EMassFragmentPresence::All);
 
@@ -31,7 +32,7 @@ void UShepherdGravityProcessor::Execute(FMassEntityManager& EntityManager, FMass
     // If you want to simulate actual F=mg, you'd need a Mass fragment.
     const float GravityForceMagnitude = -980.0f; // Adjust as needed, units depend on your movement integration
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [GravityForceMagnitude](FMassExecutionContext& Context)
         {
             const TArrayView<FMassForceFragment> ForceList = Context.GetMutableFragmentView<FMassForceFragment>();

@@ -19,8 +19,9 @@ UShepherdStateTransitionProcessor::UShepherdStateTransitionProcessor()
     bRequiresGameThreadExecution = false;
 }
 
-void UShepherdStateTransitionProcessor::ConfigureQueries()
+void UShepherdStateTransitionProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
+    EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FSheepStateFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);       
     EntityQuery.AddRequirement<FMassMoveTargetFragment>(EMassFragmentAccess::ReadWrite);
@@ -36,7 +37,7 @@ void UShepherdStateTransitionProcessor::Execute(FMassEntityManager& EntityManage
 {
     QUICK_SCOPE_CYCLE_COUNTER(STAT_ShepherdStateTransitionProcessor_Execute);
 
-    EntityQuery.ForEachEntityChunk(EntityManager, Context,
+    EntityQuery.ForEachEntityChunk(Context,
         [](FMassExecutionContext& ChunkContext)
         {
             const int32 NumEntities = ChunkContext.GetNumEntities();
