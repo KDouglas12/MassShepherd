@@ -36,10 +36,8 @@ void UShepherdFlockingBehaviorProcessor::ConfigureQueries()
 
 void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
-    QUICK_SCOPE_CYCLE_COUNTER(STAT_MassFlockingProcessor_Execute_Total); // For profiling
-
-    // Cache parameters frequently accessed inside the loop
-
+    QUICK_SCOPE_CYCLE_COUNTER(STAT_MassFlockingProcessor_Execute_Total); 
+    
     static const FIntPoint Offsets[9] =
         {
         {-1,-1},{0,-1},{1,-1},
@@ -58,7 +56,7 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
             TArrayView<FMassMoveTargetFragment> MoveTargetList = Context.GetMutableFragmentView<FMassMoveTargetFragment>();
             const FMassMovementParameters& MovementParams = Context.GetConstSharedFragment<FMassMovementParameters>();
             const FFlockingParams& FlockingParams = Context.GetConstSharedFragment<FFlockingParams>();
-    
+            
             // Cache flocking parameters locally for the parallel loop scope
             const float LocalMaxSteeringForce = FlockingParams.MaxSteeringForce;
             const float LocalSeparationWeight = FlockingParams.SeparationWeight; // Corrected: was float LocalSeparationWeight
@@ -85,9 +83,10 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
             
                 const FIntPoint CurrentCellCoords = GridFragment.CalculateCellCoords(CurrentLocation);
 
+                //iterate through grid square offsets
                 for (const FIntPoint& Off : Offsets)
                 {
-                    // Use the new GetCellData (or whatever you named it) that returns TArray<FMinimalAgentSpatialData>*
+                    //set grid square iterated through to be this entity + offset   (7,5) + (-1,-1) = (6,4) we're checking all entites in (6,4)
                     if (const TArray<FMinimalAgentSpatialData>* CellEntityDataList = GridFragment.GetCellData(CurrentCellCoords + Off))
                     {
                         for (const FMinimalAgentSpatialData& NeighborData : *CellEntityDataList)
@@ -96,11 +95,9 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
                             {
                                 continue;
                             }
-                            
-                            // NeighborData now directly contains Location and Velocity
+                            //All of the neighbor checking is here, neighbor data should all be hot because it's an array of structs
                             const FVector& NeighborLocation = NeighborData.Location;
                             const FVector& NeighborVelocity = NeighborData.Velocity;
-                            // const float NeighborRadius = NeighborData.Radius; // If you added Radius to FMinimalAgentSpatialData
 
                             const float DistSq = FVector::DistSquared(CurrentLocation, NeighborLocation);
                             
@@ -116,7 +113,7 @@ void UShepherdFlockingBehaviorProcessor::Execute(FMassEntityManager& EntityManag
                                 // 3. Cohesion
                                 CohesionSum += NeighborLocation;
 
-                                // Keep flocking 2D for now
+                                // Flocking only on 2d plane
                                 SeparationSum.Z = 0.0f;
                                 AlignmentSum.Z = 0.0f;
                                 CohesionSum.Z = 0.0f;

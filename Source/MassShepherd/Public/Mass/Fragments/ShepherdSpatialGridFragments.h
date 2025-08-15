@@ -30,7 +30,7 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
 
     /** The actual grid data: Maps 2D grid coordinates to a list of entity handles in that cell. */
     
-    struct FCellBucket { TArray<FMassEntityHandle> Entities; };
+    //struct FCellBucket { TArray<FMassEntityHandle> Entities; };
 
     TMap<FIntPoint, TArray<FMinimalAgentSpatialData>> GridMapWithData;
 
@@ -50,7 +50,10 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
     /** Adds snapshot data of an entity to the specified cell coordinates. */
     void AddEntityDataToCell(const FIntPoint& Cell, const FMinimalAgentSpatialData& Data)
     {
-        // FindOrAdd returns a reference to the TArray<FMinimalAgentSpatialData>
+        TArray<FMinimalAgentSpatialData>& Arr = GridMapWithData.FindOrAdd(Cell);
+        
+        
+        // TODO Pre-Allocation
         GridMapWithData.FindOrAdd(Cell).Add(Data);
     }
 
@@ -58,11 +61,17 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
     const TArray<FMinimalAgentSpatialData>* GetCellData(const FIntPoint& Cell) const
     {
         return GridMapWithData.Find(Cell);
+    }
 
+    //TODO shrink after all data allocated to cells
+    void ShrinkCellArrays(const FIntPoint& Cell)
+    {
+        
     }
     
     void ResetGrid()
     {
-        GridMapWithData.Reset();
+        for (auto& Kv : GridMapWithData)
+            Kv.Value.Reset();  
     }
 };

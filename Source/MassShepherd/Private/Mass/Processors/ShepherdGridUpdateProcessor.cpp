@@ -38,7 +38,7 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
     QUICK_SCOPE_CYCLE_COUNTER(STAT_CustomGridUpdateProcessor_Execute);
     FCustomSpatialGridSharedFragment& GridFragment = EntityManager.GetOrCreateSharedFragment<FCustomSpatialGridSharedFragment>().Get<FCustomSpatialGridSharedFragment>();
 
-    // --- Clear the grid at the start of execution ---
+    // Clear the grid at the start of execution
     GridFragment.ResetGrid();
     if (GridFragment.CellSize <= 0) return; // Prevent division by zero
     
@@ -54,7 +54,7 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
 
         for (int32 i = 0; i < NumEntities; ++i)
         {
-            FMinimalAgentSpatialData Snapshot; // Create the snapshot
+            FMinimalAgentSpatialData Snapshot; 
             Snapshot.Entity = LocalContext.GetEntity(i);
             Snapshot.Location = TransformList[i].GetTransform().GetLocation();
             Snapshot.Velocity = VelocityList[i].Value;
@@ -62,11 +62,14 @@ void UShepherdGridUpdateProcessor::Execute(FMassEntityManager& EntityManager, FM
             Snapshot.CurrentAIState = StateList[i].CurrentAIState;
             Snapshot.StressLevel = StressList[i].StressLevel;
             Snapshot.LastStressIncreaseTime = StressList[i].LastStressIncreaseTime;
-            // Populate other FMinimalAgentSpatialData members...
+            
 
             const FIntPoint CellCoords = GridFragment.CalculateCellCoords(Snapshot.Location);
-            GridFragment.AddEntityDataToCell(CellCoords, Snapshot); // Add the whole snapshot
+            GridFragment.AddEntityDataToCell(CellCoords, Snapshot); 
         }
     });
+
+    // Shrink cell arrays after execution'
+    //TODO SHRINK
 
 }
