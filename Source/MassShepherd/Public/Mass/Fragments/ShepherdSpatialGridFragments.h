@@ -10,19 +10,13 @@ USTRUCT()
 struct MASSSHEPHERD_API FMinimalAgentSpatialData
 {
     GENERATED_BODY()
-    
-    FMassEntityHandle Entity;
     FVector Location = FVector::ZeroVector;
-    FVector Velocity = FVector::ZeroVector; 
-    float Radius = 0.f;
-    ESheepState CurrentAIState = ESheepState::Idle;
-
-
-    float StressLevel = 0.0f;
+    FVector Velocity = FVector::ZeroVector;
     double LastStressIncreaseTime = 0.0;
-    // Add any other small, frequently accessed data by grid consumers
-    // For example, if many processors need to know if an entity is "fleeing":
-    // bool bIsFleeing = false;
+    FMassEntityHandle Entity;
+    float Radius = 0.f;
+    float StressLevel = 0.0f;
+    ESheepState CurrentAIState = ESheepState::Idle;
 };
 
 USTRUCT()
@@ -64,17 +58,11 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
     const TArray<FMinimalAgentSpatialData>* GetCellData(const FIntPoint& Cell) const
     {
         return GridMapWithData.Find(Cell);
-        // If you want to ensure it's found or assert:
-        // const TArray<FMinimalAgentSpatialData>* FoundArray = GridMapWithData.Find(Cell);
-        // return FoundArray; // Caller checks for nullptr
+
     }
     
     void ResetGrid()
     {
-        // Resetting the TMap clears all its elements. The TArrays within will also be cleared.
         GridMapWithData.Reset();
-        // If you want to keep allocated memory in TArrays for reuse, you'd iterate and Clear() them:
-        // for (auto& Pair : GridMapWithData) { Pair.Value.Reset(); /* or .Empty() with slack */ }
-        // But GridMap.Reset() is simpler if you don't need that micro-optimization.
     }
 };

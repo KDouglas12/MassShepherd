@@ -11,7 +11,7 @@
 UShepherdGridUpdateProcessor::UShepherdGridUpdateProcessor()
 {
     ExecutionFlags = (int32)EProcessorExecutionFlags::All; 
-    ProcessingPhase = EMassProcessingPhase::PrePhysics; // Run early to populate grid before behaviors
+    ProcessingPhase = EMassProcessingPhase::PrePhysics;
     ExecutionOrder.ExecuteBefore.Add(TEXT("ShepherdCustomSimpleAvoidanceProcessor"));
     ExecutionOrder.ExecuteBefore.Add(TEXT("ShepherdFleeProcessor"));
     ExecutionOrder.ExecuteBefore.Add(TEXT("ShepherdFlockingProcessor"));
