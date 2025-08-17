@@ -12,15 +12,14 @@ UShepherdGroundConstraintProcessor::UShepherdGroundConstraintProcessor()
 {
     ProcessingPhase = EMassProcessingPhase::PostPhysics; // Good phase for snapping after movement
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone;
-    bRequiresGameThreadExecution = false; // Required for GetWorld() and NavigationSystem access
+    bRequiresGameThreadExecution = true; 
 }
 
 void UShepherdGroundConstraintProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
     EntityQuery.Initialize(EntityManager);
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadWrite);
-    EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly); // Used for XY query extent
-    // Consider adding FAgentHalfHeightFragment if your agent pivots aren't at their base
+    EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.RegisterWithProcessor(*this);
 }
@@ -55,7 +54,7 @@ void UShepherdGroundConstraintProcessor::Execute(FMassEntityManager& EntityManag
                                                 // If you have a specific filter class:
                                                 // DefaultQueryFilter = UNavigationQueryFilter::GetQueryFilter(*NavSys, nullptr, YourFilterClass);
 
-    EntityQuery.ParallelForEachEntityChunk( Context,
+    EntityQuery.ForEachEntityChunk( Context,
         [this, World, NavSys, DefaultQueryFilter, LocalMaxDownwardSearch, LocalGroundOffset, bLocalZeroVelocity /*, LocalAgentHalfHeight*/]
         (FMassExecutionContext& Context)
         {
@@ -69,24 +68,12 @@ void UShepherdGroundConstraintProcessor::Execute(FMassEntityManager& EntityManag
                 FTransform& CurrentEntityTransform = TransformList[i].GetMutableTransform();
                 const FVector CurrentLocation = CurrentEntityTransform.GetLocation();
                 const float AgentRadius = RadiusList[i].Radius;
-                // If you have FAgentHalfHeightFragment:
-                // const float AgentHalfHeight = HalfHeightList[i].Value;
-                // Else, use a configurable value or derive from radius (less accurate)
-                const float AgentFeetOffsetZ = RadiusList[i].Radius; // Or LocalAgentHalfHeight, or from a dedicated component
-
-                // Define the query start point (e.g., at the agent's perceived feet)
-                // Adjust this if your agent's pivot point is not at its base.
                 FVector QueryStartLocation = CurrentLocation;
-                // QueryStartLocation.Z -= AgentFeetOffsetZ; // If pivot is at center, subtract half-height
-
-                // Define the extent of the search volume for ProjectPointToNavigation
-                // Small XY extent (e.g., based on agent radius), Z extent is your search distance.
+                
                 const FVector QueryExtent(AgentRadius * 0.5f, AgentRadius * 0.5f, LocalMaxDownwardSearch);
 
                 FNavLocation ProjectedHitLocation;
 
-                // TODO: Add heuristic here to only query if needed (e.g., agent is airborne or moving significantly downwards)
-                // For now, query every agent every frame for simplicity.
                 bool bProjected = NavSys->ProjectPointToNavigation(
                     QueryStartLocation,      // Point to project
                     ProjectedHitLocation,    // Out: Result location

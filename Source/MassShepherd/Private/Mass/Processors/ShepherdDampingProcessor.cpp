@@ -46,7 +46,7 @@ void UShepherdDampingProcessor::Execute(FMassEntityManager& EntityManager, FMass
             VelocityList[i].Value.Y *= DampingFactor;
 
             // Optional: If velocity is very small, zero it out to prevent tiny drifts
-            if (VelocityList[i].Value.SizeSquared() < FMath::Square(0.1f)) // Threshold, make it a param if needed
+            if (VelocityList[i].Value.SizeSquared() < FMath::Square(0.01f)) // Threshold, make it a param if needed
             {
                 VelocityList[i].Value = FVector::ZeroVector;
             }

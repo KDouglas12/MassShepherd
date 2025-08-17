@@ -13,18 +13,11 @@ UShepherdIdleBehaviorProcessor::UShepherdIdleBehaviorProcessor()
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone;
     ProcessingPhase = EMassProcessingPhase::PrePhysics; // Operates on MoveTarget
     ExecutionOrder.ExecuteInGroup = UE::Mass::ProcessorGroupNames::Behavior;
-
-    // Should run after StateTransitionProcessor (which adds FIsIdleTag)
-    // and generally before SteerToMoveTargetProcessor (though if an entity is idle,
-    // SteerToMoveTarget shouldn't do much if target is current location).
+    
     ExecutionOrder.ExecuteAfter.Add(TEXT("ShepherdStateTransitionProcessor"));
     ExecutionOrder.ExecuteBefore.Add(TEXT("MassSteerToMoveTargetProcessor"));
-
-    // This processor needs World for CreateNewAction.
-    // If the lambda captures 'this', then bRequiresGameThreadExecution = true;
-    // Or, use ChunkContext.GetWorld().
-    bRequiresGameThreadExecution = false; // Assuming ChunkContext.GetWorld() is used.
-                                         // Set to true if you capture 'this' and call this->GetWorld().
+    
+    bRequiresGameThreadExecution = false; 
 }
 
 void UShepherdIdleBehaviorProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
@@ -51,7 +44,6 @@ void UShepherdIdleBehaviorProcessor::Execute(FMassEntityManager& EntityManager, 
             const TConstArrayView<FTransformFragment> TransformList = ChunkContext.GetFragmentView<FTransformFragment>();
             TArrayView<FMassMoveTargetFragment> MoveTargetList = ChunkContext.GetMutableFragmentView<FMassMoveTargetFragment>();
             TArrayView<FMassVelocityFragment> VelocityList = ChunkContext.GetMutableFragmentView<FMassVelocityFragment>();
-            TArrayView<FMassForceFragment> ForceList = ChunkContext.GetMutableFragmentView<FMassForceFragment>();
             
             UWorld* World = ChunkContext.GetWorld(); // Get World for CreateNewAction
 
@@ -78,11 +70,6 @@ void UShepherdIdleBehaviorProcessor::Execute(FMassEntityManager& EntityManager, 
                 MoveTarget.IntentAtGoal = EMassMovementAction::Stand;
                 VelocityList[i].Value.X = 0;
                 VelocityList[i].Value.Y = 0;
-                //ForceList[i].Value.X = 0;
-                //ForceList[i].Value.Y = 0;
-
-                //UE_LOG(LogMass, Warning, TEXT("Entity %s (Idle): MoveTarget explicitly set to STAND at %s."),
-                //            *ChunkContext.GetEntity(i).DebugGetDescription(), *CurrentLocation.ToString());
                 
             }
         });

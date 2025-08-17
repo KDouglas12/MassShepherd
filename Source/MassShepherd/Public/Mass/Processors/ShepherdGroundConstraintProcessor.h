@@ -23,14 +23,14 @@ public:
 protected:
     virtual void ConfigureQueries(const TSharedRef<FMassEntityManager>&) override;
     virtual void Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context) override;
-
-    UPROPERTY(EditAnywhere, Category = "Ground Constraint", meta = (ClampMin = "0.0"))
+    
+    UPROPERTY(EditDefaultsOnly, Category="Mass", config)
     float MaxDownwardSearchDistance = 500.0f; // How far below the agent's feet to search for navmesh
 
-    UPROPERTY(EditAnywhere, Category = "Ground Constraint", meta = (ClampMin = "0.0"))
-    float GroundOffset = 5.0f; // How far above the found navmesh surface to place the agent's pivot
+    UPROPERTY(EditDefaultsOnly, Category="Mass", config)
+    float GroundOffset = 10.0f; // How far above the found navmesh surface to place the agent's pivot
 
-    UPROPERTY(EditAnywhere, Category = "Ground Constraint")
+    UPROPERTY(EditDefaultsOnly, Category="Mass", config)
     bool bZeroVelocityOnGrounding = true; // Should Z velocity be set to 0 when grounded?
 
     // Optional: For more precise query start point if agent pivot isn't at its base
