@@ -34,3 +34,9 @@ struct FIsIdleTag : public FMassTag
 {
     GENERATED_BODY()
 };
+
+USTRUCT()
+struct FIsGroundedTag : public FMassTag
+{
+    GENERATED_BODY()
+};

@@ -18,11 +18,9 @@ UShepherdObstacleAvoidanceProcessor::UShepherdObstacleAvoidanceProcessor()
 {
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone; 
     ProcessingPhase = EMassProcessingPhase::PrePhysics; 
-    
     ExecutionOrder.ExecuteInGroup = UE::Mass::ProcessorGroupNames::Avoidance; 
 
-    bRequiresGameThreadExecution = false;
-
+    bRequiresGameThreadExecution = true;
     ProjectionDeviationThresholdSq = FMath::Square(ProjectionDeviationThreshold);
 }
 
@@ -33,7 +31,6 @@ void UShepherdObstacleAvoidanceProcessor::ConfigureQueries(const TSharedRef<FMas
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite); 
-    // EntityQuery.AddConstSharedRequirement<FMassMovementParameters>(EMassFragmentPresence::All); 
 
     EntityQuery.RegisterWithProcessor(*this);
 }

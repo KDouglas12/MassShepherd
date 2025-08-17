@@ -10,6 +10,7 @@
 
 UShepherdDampingProcessor::UShepherdDampingProcessor() : EntityQuery(*this)
 {
+    ProcessingPhase = EMassProcessingPhase::PrePhysics;
     ExecutionFlags = (int32)EProcessorExecutionFlags::Standalone;
     ExecutionOrder.ExecuteInGroup = UE::Mass::ProcessorGroupNames::Movement;
     ExecutionOrder.ExecuteAfter.Add(TEXT("MassApplyMovementProcessor"));
@@ -19,8 +20,8 @@ UShepherdDampingProcessor::UShepherdDampingProcessor() : EntityQuery(*this)
 void UShepherdDampingProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
     EntityQuery.Initialize(EntityManager);
-    EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite);
-    EntityQuery.AddRequirement<FSheepMovementFragment>(EMassFragmentAccess::ReadOnly); // For LinearDamping
+    EntityQuery.AddRequirement<FMassDesiredMovementFragment>(EMassFragmentAccess::ReadWrite);
+    EntityQuery.AddRequirement<FSheepMovementFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.RegisterWithProcessor(*this);
 }
 
@@ -35,20 +36,21 @@ void UShepherdDampingProcessor::Execute(FMassEntityManager& EntityManager, FMass
             return;
         }
 
-        const TArrayView<FMassVelocityFragment> VelocityList = Context.GetMutableFragmentView<FMassVelocityFragment>();
+        const TArrayView<FMassDesiredMovementFragment> DesiredMovementList = Context.GetMutableFragmentView<FMassDesiredMovementFragment>();
         const int32 NumEntities = Context.GetNumEntities();
 
         const float DampingFactor = FMath::Exp(-LinearDamping * DeltaTime);
 
         for (int32 i = 0; i < NumEntities; ++i)
         {
-            VelocityList[i].Value.X *= DampingFactor;
-            VelocityList[i].Value.Y *= DampingFactor;
+            DesiredMovementList[i].DesiredVelocity.X *= DampingFactor;
+            DesiredMovementList[i].DesiredVelocity.Y *= DampingFactor;
 
             // Optional: If velocity is very small, zero it out to prevent tiny drifts
-            if (VelocityList[i].Value.SizeSquared() < FMath::Square(0.01f)) // Threshold, make it a param if needed
+            if (DesiredMovementList[i].DesiredVelocity.SizeSquared() < FMath::Square(0.01f)) // Threshold, make it a param if needed
             {
-                VelocityList[i].Value = FVector::ZeroVector;
+                DesiredMovementList[i].DesiredVelocity.X = 0.0f;
+                DesiredMovementList[i].DesiredVelocity.Y = 0.0f;
             }
         }
     });

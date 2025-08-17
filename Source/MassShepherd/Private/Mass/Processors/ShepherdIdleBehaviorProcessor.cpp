@@ -24,12 +24,12 @@ void UShepherdIdleBehaviorProcessor::ConfigureQueries(const TSharedRef<FMassEnti
 {
     EntityQuery.Initialize(EntityManager);
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
-    EntityQuery.AddTagRequirement<FIsIdleTag>(EMassFragmentPresence::All); // Only process Idle sheep
-    EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite); // For current velocity
-    EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite);   // For current force
+    EntityQuery.AddTagRequirement<FIsIdleTag>(EMassFragmentPresence::All);
+    EntityQuery.AddRequirement<FMassDesiredMovementFragment>(EMassFragmentAccess::ReadWrite);
+    EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite);
 
-    EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);       // For current location
-    EntityQuery.AddRequirement<FMassMoveTargetFragment>(EMassFragmentAccess::ReadWrite); // To ensure it's set to Stand
+    EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly); 
+    EntityQuery.AddRequirement<FMassMoveTargetFragment>(EMassFragmentAccess::ReadWrite);
 
     EntityQuery.RegisterWithProcessor(*this);
 }
@@ -43,7 +43,7 @@ void UShepherdIdleBehaviorProcessor::Execute(FMassEntityManager& EntityManager, 
         {
             const TConstArrayView<FTransformFragment> TransformList = ChunkContext.GetFragmentView<FTransformFragment>();
             TArrayView<FMassMoveTargetFragment> MoveTargetList = ChunkContext.GetMutableFragmentView<FMassMoveTargetFragment>();
-            TArrayView<FMassVelocityFragment> VelocityList = ChunkContext.GetMutableFragmentView<FMassVelocityFragment>();
+            TArrayView<FMassDesiredMovementFragment> DesiredMovementList = ChunkContext.GetMutableFragmentView<FMassDesiredMovementFragment>();
             
             UWorld* World = ChunkContext.GetWorld(); // Get World for CreateNewAction
 
@@ -68,8 +68,8 @@ void UShepherdIdleBehaviorProcessor::Execute(FMassEntityManager& EntityManager, 
                 MoveTarget.DistanceToGoal = 0.f;
                 MoveTarget.SlackRadius = 500.f; // No slack needed for standing still
                 MoveTarget.IntentAtGoal = EMassMovementAction::Stand;
-                VelocityList[i].Value.X = 0;
-                VelocityList[i].Value.Y = 0;
+                DesiredMovementList[i].DesiredVelocity.X = 0;
+                DesiredMovementList[i].DesiredVelocity.Y = 0;
                 
             }
         });

@@ -30,12 +30,6 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category="Mass", config)
     float GroundOffset = 10.0f; // How far above the found navmesh surface to place the agent's pivot
 
-    UPROPERTY(EditDefaultsOnly, Category="Mass", config)
-    bool bZeroVelocityOnGrounding = true; // Should Z velocity be set to 0 when grounded?
-
-    // Optional: For more precise query start point if agent pivot isn't at its base
-    // UPROPERTY(EditAnywhere, Category = "Ground Constraint", meta = (ClampMin = "0.0"))
-    // float AssumedAgentHalfHeight = 50.0f; 
 
 private:
     FMassEntityQuery EntityQuery;

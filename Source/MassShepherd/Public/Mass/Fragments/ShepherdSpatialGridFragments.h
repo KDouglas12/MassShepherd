@@ -26,18 +26,12 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
     GENERATED_BODY()
     
     FVector GridOrigin = FVector::ZeroVector;
-
-    float CellSize = 500.0f; 
-
-    /** The actual grid data: Maps 2D grid coordinates to a list of entity handles in that cell. */
-    
-    //struct FCellBucket { TArray<FMassEntityHandle> Entities; };
+    float CellSize = 500.0f;
+    int32 DefaultCellCapacity = 32;
 
     TMap<FIntPoint, TArray<FMinimalAgentSpatialData>> GridMapWithData;
 
-    // --- Helper Methods ---
-
-    /** Calculates the 2D grid cell coordinates for a given world location. */
+    // Calculates the 2D grid cell coordinates for a given world location. 
     FIntPoint CalculateCellCoords(const FVector& Location) const
     {
         if (CellSize <= 0.0f) return FIntPoint::ZeroValue;
@@ -48,14 +42,17 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
         );
     }
 
-    /** Adds snapshot data of an entity to the specified cell coordinates. */
+    // Adds snapshot data of an entity to the specified cell coordinates. 
     void AddEntityDataToCell(const FIntPoint& Cell, const FMinimalAgentSpatialData& Data)
     {
-        TArray<FMinimalAgentSpatialData>& Arr = GridMapWithData.FindOrAdd(Cell);
+        TArray<FMinimalAgentSpatialData>& CellArray = GridMapWithData.FindOrAdd(Cell);
+
+        if (CellArray.Num() == 0)
+        {
+            CellArray.Reserve(DefaultCellCapacity);
+        }
         
-        
-        // TODO Pre-Allocation
-        GridMapWithData.FindOrAdd(Cell).Add(Data);
+        CellArray.Add(Data);
     }
 
     /** Gets a const pointer to the array of entity data in a cell. Returns nullptr if cell is empty or invalid. */
@@ -63,16 +60,29 @@ struct MASSSHEPHERD_API FCustomSpatialGridSharedFragment : public FMassSharedFra
     {
         return GridMapWithData.Find(Cell);
     }
-
-    //TODO shrink after all data allocated to cells
-    void ShrinkCellArrays(const FIntPoint& Cell)
-    {
-        
-    }
     
     void ResetGrid()
     {
+        TArray<FIntPoint> StaleCellsToRemove;
+        StaleCellsToRemove.Reserve(GridMapWithData.Num());
+        
         for (auto& Kv : GridMapWithData)
-            Kv.Value.Reset();  
+        {
+            if (Kv.Value.Num() > 0)
+            {
+                // This cell was used last frame. Reset it but keep the memory.
+                Kv.Value.Reset();
+            }
+            else
+            {
+                // It's a stale cell that we can now safely remove.
+                StaleCellsToRemove.Add(Kv.Key);
+            }
+        }
+        // Now, remove all the stale cells we identified.
+        for (const FIntPoint& CellKey : StaleCellsToRemove)
+        {
+            GridMapWithData.Remove(CellKey);
+        }   
     }
 };

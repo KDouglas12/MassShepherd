@@ -7,6 +7,7 @@
 #include "NavigationData.h"          // For ANavigationData
 //#include "NavigationQueryFilter.h"   // For UNavigationQueryFilter, FSharedConstNavQueryFilter
 #include "DrawDebugHelpers.h"        // Optional: For debug drawing
+#include "Mass/Tags/ShepherdSheepTags.h"
 
 UShepherdGroundConstraintProcessor::UShepherdGroundConstraintProcessor()
 {
@@ -21,6 +22,8 @@ void UShepherdGroundConstraintProcessor::ConfigureQueries(const TSharedRef<FMass
     EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.AddRequirement<FAgentRadiusFragment>(EMassFragmentAccess::ReadOnly);
     EntityQuery.AddRequirement<FMassVelocityFragment>(EMassFragmentAccess::ReadWrite);
+    EntityQuery.AddRequirement<FMassForceFragment>(EMassFragmentAccess::ReadWrite);
+    EntityQuery.AddRequirement<FMassDesiredMovementFragment>(EMassFragmentAccess::ReadWrite);
     EntityQuery.RegisterWithProcessor(*this);
 }
 
@@ -41,27 +44,20 @@ void UShepherdGroundConstraintProcessor::Execute(FMassEntityManager& EntityManag
         UE_LOG(LogMass, Warning, TEXT("%s: NavigationSystemV1 not found. Ground constraint will not operate."), *GetName());
         return;
     }
-
-    // Cache UPROPERTY values to avoid repeated fetching inside the loop
     const float LocalMaxDownwardSearch = MaxDownwardSearchDistance;
     const float LocalGroundOffset = GroundOffset;
-    const bool bLocalZeroVelocity = bZeroVelocityOnGrounding;
-    // const float LocalAgentHalfHeight = AssumedAgentHalfHeight; // If using a fixed half-height
 
-    // Default query filter (can be null, ProjectPointToNavigation will use its default)
-    // For more specific behavior, you might want to get a filter from the agent or a config.
-    FSharedConstNavQueryFilter DefaultQueryFilter; // An empty one, nav system will use default.
-                                                // If you have a specific filter class:
-                                                // DefaultQueryFilter = UNavigationQueryFilter::GetQueryFilter(*NavSys, nullptr, YourFilterClass);
+    FSharedConstNavQueryFilter DefaultQueryFilter; 
 
     EntityQuery.ForEachEntityChunk( Context,
-        [this, World, NavSys, DefaultQueryFilter, LocalMaxDownwardSearch, LocalGroundOffset, bLocalZeroVelocity /*, LocalAgentHalfHeight*/]
+        [this, World, NavSys, DefaultQueryFilter, LocalMaxDownwardSearch, LocalGroundOffset]
         (FMassExecutionContext& Context)
         {
             const int32 NumEntities = Context.GetNumEntities();
             const TArrayView<FTransformFragment> TransformList = Context.GetMutableFragmentView<FTransformFragment>();
             const TConstArrayView<FAgentRadiusFragment> RadiusList = Context.GetFragmentView<FAgentRadiusFragment>();
-            TArrayView<FMassVelocityFragment> VelocityList = Context.GetMutableFragmentView<FMassVelocityFragment>();
+            const TArrayView<FMassVelocityFragment> VelocityList = Context.GetMutableFragmentView<FMassVelocityFragment>();
+            const TArrayView<FMassDesiredMovementFragment> DesiredMovementList = Context.GetMutableFragmentView<FMassDesiredMovementFragment>();
 
             for (int32 i = 0; i < NumEntities; ++i)
             {
@@ -87,25 +83,25 @@ void UShepherdGroundConstraintProcessor::Execute(FMassEntityManager& EntityManag
                     // ProjectedHitLocation.Location.Z is the Z of the navmesh surface found
                     const float TargetZ = ProjectedHitLocation.Location.Z + LocalGroundOffset;
 
-                    // Snap to ground if below target Z (or always snap if desired)
+
                     // Add a small tolerance to prevent Z-fighting if already very close
                     if (CurrentLocation.Z < TargetZ + KINDA_SMALL_NUMBER)
                     {
+                        
                         FVector NewLocation = CurrentLocation;
                         NewLocation.Z = TargetZ;
 
                         CurrentEntityTransform.SetLocation(NewLocation);
-
-                        if (bLocalZeroVelocity)
-                        {
-                            VelocityList[i].Value.Z = 0.0f;
-                        }
+                        VelocityList[i].Value.Z = 0.0f;
+                        DesiredMovementList[i].DesiredVelocity.Z = 0.0f;
+                        Context.Defer().AddTag<FIsGroundedTag>(Context.GetEntity(i));
                     }
-                    // ELSE: Agent is above the navmesh + offset. Let gravity pull it down.
-                    // If you wanted to snap *down* as well, you'd modify this condition.
+                    
                 }
-                // ELSE: No navmesh found below within the search distance. Agent is airborne.
-                // Gravity processor will continue to act.
+                else
+                {
+                    Context.Defer().RemoveTag<FIsGroundedTag>(Context.GetEntity(i));
+                }
             }
         });
 }

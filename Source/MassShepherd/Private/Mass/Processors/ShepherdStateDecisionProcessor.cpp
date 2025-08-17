@@ -22,13 +22,13 @@ void UShepherdStateDecisionProcessor::ConfigureQueries(const TSharedRef<FMassEnt
     EntityQuery.AddTagRequirement<FSheepTag>(EMassFragmentPresence::All);
 
     // Fragments needed to MAKE the decision
-    EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadOnly);    // To read StressLevel
-    EntityQuery.AddRequirement<FSheepStateFragment>(EMassFragmentAccess::ReadWrite); // Read CurrentAIState, Write DesiredAIState
-    EntityQuery.AddRequirement<FSheepRoamingStateFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional); // To read bIsRoamingComplete
+    EntityQuery.AddRequirement<FSheepStressFragment>(EMassFragmentAccess::ReadOnly);   
+    EntityQuery.AddRequirement<FSheepStateFragment>(EMassFragmentAccess::ReadWrite); 
+    EntityQuery.AddRequirement<FSheepRoamingStateFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional); 
 
     // Shared data needed for the decision
     EntityQuery.AddSharedRequirement<FPlayerDataSharedFragment>(EMassFragmentAccess::ReadOnly);
-    EntityQuery.AddConstSharedRequirement<FSheepBehaviorParams>(EMassFragmentPresence::All); // For thresholds
+    EntityQuery.AddConstSharedRequirement<FSheepBehaviorParams>(EMassFragmentPresence::All); 
 
     EntityQuery.RegisterWithProcessor(*this);
 }
